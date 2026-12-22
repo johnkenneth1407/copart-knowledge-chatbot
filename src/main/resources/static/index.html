@@ -1,0 +1,242 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Copart | Knowledge Assistant</title>
+<style>
+:root {
+  --navy:#102b50; --blue:#1769aa; --bg:#f3f6fa;
+  --text:#172b43; --muted:#718096; --border:#e2e8f0;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0; font-family:Segoe UI,Arial,sans-serif;
+  background:var(--bg); color:var(--text); height:100vh;
+}
+.app { display:flex; height:100vh; }
+.sidebar {
+  width:265px; background:var(--navy); color:white;
+  padding:25px 18px; display:flex; flex-direction:column;
+}
+.brand { font-size:23px; font-weight:800; letter-spacing:1px; }
+.brand span { color:#65b9ff; }
+.tagline { font-size:12px; color:#b9cce1; margin-top:7px; }
+.new-chat {
+  margin-top:35px; padding:13px; border:1px solid #54708f;
+  background:#1c4169; color:white; border-radius:9px;
+  cursor:pointer; font-size:14px;
+}
+.side-label { color:#a9bfd7; font-size:11px; margin:30px 8px 12px; text-transform:uppercase; letter-spacing:1px; }
+.side-info { font-size:13px; color:#d2deeb; line-height:1.8; padding:8px; }
+.footer { margin-top:auto; font-size:11px; color:#a9bfd7; line-height:1.7; }
+.main { flex:1; display:flex; flex-direction:column; min-width:0; }
+.topbar {
+  height:70px; background:white; border-bottom:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 30px;
+}
+.top-title { font-weight:650; font-size:16px; }
+.status { font-size:12px; color:#16834b; }
+.status:before { content:"●"; margin-right:7px; }
+.content { flex:1; overflow-y:auto; padding:30px 18px; }
+.chat { max-width:850px; margin:auto; }
+.welcome { text-align:center; padding:35px 10px 22px; }
+.welcome-icon {
+  width:55px;height:55px;border-radius:16px;background:#e0efff;
+  color:var(--blue);display:grid;place-items:center;margin:0 auto 18px;
+  font-size:25px;font-weight:bold;
+}
+h1 { font-size:27px; margin:0 0 10px; }
+.subtitle { color:var(--muted); font-size:14px; line-height:1.6; }
+.suggestions {
+  display:grid; grid-template-columns:1fr 1fr; gap:12px;
+  margin:25px 0 30px;
+}
+.suggestion {
+  background:white;border:1px solid var(--border);border-radius:11px;
+  padding:15px;text-align:left;cursor:pointer;color:var(--text);
+  font-size:13px;line-height:1.5;
+}
+.suggestion:hover { border-color:var(--blue); background:#f8fbff; }
+.suggestion strong { display:block; margin-bottom:5px; }
+.message { display:flex; gap:12px; margin:20px 0; align-items:flex-start; }
+.message.user { flex-direction:row-reverse; }
+.avatar {
+  flex-shrink:0;width:34px;height:34px;border-radius:10px;
+  display:grid;place-items:center;background:#dcecff;color:var(--blue);
+  font-size:13px;font-weight:bold;
+}
+.user .avatar { background:#dce9e0;color:#27734b; }
+.bubble {
+  max-width:80%;padding:14px 17px;background:white;
+  border:1px solid var(--border);border-radius:4px 13px 13px 13px;
+  font-size:14px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.user .bubble { background:#e5f1ff;border-color:#d1e5fa;border-radius:13px 4px 13px 13px; }
+.sources { margin-top:12px;padding-top:10px;border-top:1px solid var(--border);font-size:12px;color:var(--muted); }
+.source { display:inline-block;background:#edf3fa;padding:4px 8px;border-radius:5px;margin:5px 5px 0 0; }
+.typing { color:var(--muted);font-size:13px;padding:10px; }
+.composer-wrap { background:white;border-top:1px solid var(--border);padding:18px; }
+.composer { max-width:850px;margin:auto;display:flex;gap:10px; }
+textarea {
+  flex:1;resize:none;min-height:52px;max-height:130px;
+  border:1px solid #d6dfeb;border-radius:10px;padding:15px;
+  font:14px Segoe UI,Arial;outline:none;
+}
+textarea:focus { border-color:var(--blue); }
+.send {
+  background:var(--blue);color:white;border:0;border-radius:10px;
+  padding:0 23px;font-weight:600;cursor:pointer;
+}
+.send:disabled { opacity:.5;cursor:not-allowed; }
+.disclaimer { text-align:center;color:#8995a5;font-size:11px;margin-top:10px; }
+@media(max-width:700px) {
+ .sidebar { display:none; }
+ .topbar { padding:0 16px; }
+ .content { padding:18px 12px; }
+ .suggestions { grid-template-columns:1fr; }
+ .bubble { max-width:90%; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">COPART<span>.</span></div>
+    <div class="tagline">EMPLOYEE KNOWLEDGE ASSISTANT</div>
+    <button class="new-chat" onclick="newChat()">＋ New conversation</button>
+    <div class="side-label">Knowledge assistant</div>
+    <div class="side-info">
+      Ask questions about company policies, employee benefits, IT support, travel, leave and workplace procedures.
+    </div>
+    <div class="footer">Internal demonstration project<br>Powered by Gemini AI<br>Knowledge Assistant v1.0</div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="top-title">Knowledge Assistant</div>
+      <div class="status">Assistant available</div>
+    </header>
+
+    <section class="content" id="content">
+      <div class="chat" id="chat">
+        <div class="welcome" id="welcome">
+          <div class="welcome-icon">✦</div>
+          <h1>How can I help you today?</h1>
+          <div class="subtitle">Ask a question about company policies and get an answer<br>based on the available knowledge documents.</div>
+          <div class="suggestions">
+            <button class="suggestion" onclick="ask(this.dataset.q)" data-q="Explain the complete work from home policy."><strong>Work from home</strong>What are the remote working rules?</button>
+            <button class="suggestion" onclick="ask(this.dataset.q)" data-q="What is the leave policy?"><strong>Leave policy</strong>Understand leave eligibility and rules.</button>
+            <button class="suggestion" onclick="ask(this.dataset.q)" data-q="Explain the employee benefits policy."><strong>Employee benefits</strong>What benefits are available?</button>
+            <button class="suggestion" onclick="ask(this.dataset.q)" data-q="What should employees do if they need IT support?"><strong>IT support</strong>Get help with IT-related issues.</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="composer-wrap">
+      <form class="composer" id="form">
+        <textarea id="question" placeholder="Ask anything about company policies..." required></textarea>
+        <button class="send" id="send" type="submit">Send ➤</button>
+      </form>
+      <div class="disclaimer">AI-generated responses. Verify important decisions against the applicable policy document.</div>
+    </div>
+  </main>
+</div>
+
+<script>
+const chat = document.getElementById('chat');
+const content = document.getElementById('content');
+const question = document.getElementById('question');
+const send = document.getElementById('send');
+const form = document.getElementById('form');
+
+function scrollBottom() {
+  content.scrollTop = content.scrollHeight;
+}
+function addMessage(text, who, sources=[]) {
+  const row = document.createElement('div');
+  row.className = 'message ' + who;
+  const avatar = document.createElement('div');
+  avatar.className = 'avatar';
+  avatar.textContent = who === 'user' ? 'YOU' : 'AI';
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  bubble.textContent = text;
+  if (sources && sources.length) {
+    const sourceBox = document.createElement('div');
+    sourceBox.className = 'sources';
+    sourceBox.textContent = 'Sources: ';
+    sources.forEach(source => {
+      const tag = document.createElement('span');
+      tag.className = 'source';
+      tag.textContent = source;
+      sourceBox.appendChild(tag);
+    });
+    bubble.appendChild(sourceBox);
+  }
+  row.append(avatar, bubble);
+  chat.appendChild(row);
+  scrollBottom();
+  return row;
+}
+async function ask(q) {
+  q = (q || '').trim();
+  if (!q || send.disabled) return;
+  document.getElementById('welcome')?.remove();
+  addMessage(q, 'user');
+  question.value = '';
+  send.disabled = true;
+  const loading = document.createElement('div');
+  loading.className = 'typing';
+  loading.textContent = 'Assistant is thinking...';
+  chat.appendChild(loading);
+  scrollBottom();
+
+  try {
+    const response = await fetch('http://localhost:8081/api/chat', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({question:q})
+    });
+    if (!response.ok) {
+      const detail = await response.text();
+      throw new Error('Server returned ' + response.status + (detail ? ': ' + detail : ''));
+    }
+    const data = await response.json();
+    loading.remove();
+    if (typeof data.answer !== 'string') {
+      throw new Error('The API response did not contain an answer field.');
+    }
+    addMessage(data.answer, 'bot', data.sources || []);
+  } catch (error) {
+    loading.remove();
+    addMessage('Sorry, I could not get a response. Please check that the backend is running and try again. Details: ' + error.message, 'bot');
+  } finally {
+    send.disabled = false;
+    question.focus();
+  }
+}
+function newChat() {
+  chat.innerHTML = '';
+  const welcome = document.createElement('div');
+  welcome.className = 'welcome';
+  welcome.id = 'welcome';
+  welcome.innerHTML = '<div class="welcome-icon">✦</div><h1>How can I help you today?</h1><div class="subtitle">Ask a question about company policies and get an answer based on the available knowledge documents.</div>';
+  chat.appendChild(welcome);
+  scrollBottom();
+}
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  ask(question.value);
+});
+question.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    form.requestSubmit();
+  }
+});
+</script>
+</body>
+</html>
